@@ -97,7 +97,9 @@ export default function Settings() {
       </Card>
 
       {/* The calculation assumptions live in Settings now — one menu item fewer. */}
-      <Calculation />
+      <div className="mt-3 md:mt-4">
+        <Calculation />
+      </div>
 
       <Dialog open={expensesOpen} onClose={() => setExpensesOpen(false)} title="Yearly expenses">
         <Input value={expensesText} onChange={(e) => setExpensesText(e.target.value)} inputMode="decimal" placeholder="e.g. 40000" />

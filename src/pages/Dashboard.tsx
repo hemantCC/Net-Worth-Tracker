@@ -7,7 +7,9 @@ import {
   type ChartGranularity,
 } from "@/calc";
 
-const granularities: ChartGranularity[] = ["daily", "weekly", "monthly", "yearly"];
+/** Only show granularities the recorded data can actually support. */
+const granularitiesFor = (months: string[]): ChartGranularity[] =>
+  months.length >= 24 ? ["monthly", "yearly"] : ["monthly"];
 
 export default function Dashboard() {
   const { state } = useStore();
@@ -25,6 +27,7 @@ export default function Dashboard() {
   const years = target > 0 ? yearsToTarget(series, target) : null;
 
   const chartData = bucketedNetWorth(state.accounts, state.snapshots, granularity);
+  const granularities = granularitiesFor(months);
 
   return (
     <div>
@@ -63,19 +66,21 @@ export default function Dashboard() {
         <Card className="mt-3 md:mt-4">
           <div className="flex items-center justify-between">
             <CardTitle>Net worth over time</CardTitle>
-            <div className="flex gap-0.5 rounded-lg bg-white p-1">
-              {granularities.map((g) => (
-                <button
-                  key={g}
-                  onClick={() => setGranularity(g)}
-                  className={`rounded-md px-2.5 py-1 text-xs font-medium capitalize transition-colors ${
-                    g === granularity ? "bg-brand-100 text-brand-600" : "text-slate-400 hover:text-brand-600"
-                  }`}
-                >
-                  {g === "daily" ? "D" : g === "weekly" ? "W" : g === "monthly" ? "M" : "Y"}
-                </button>
-              ))}
-            </div>
+            {granularities.length > 1 && (
+              <div className="flex gap-0.5 rounded-lg bg-white p-1">
+                {granularities.map((g) => (
+                  <button
+                    key={g}
+                    onClick={() => setGranularity(g)}
+                    className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
+                      g === granularity ? "bg-brand-100 text-brand-600" : "text-slate-400 hover:text-brand-600"
+                    }`}
+                  >
+                    {g === "monthly" ? "M" : "Y"}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
           <div className="mt-2 h-44">
             <ResponsiveContainer>
@@ -87,9 +92,6 @@ export default function Dashboard() {
               </LineChart>
             </ResponsiveContainer>
           </div>
-          <p className="mt-1 text-[11px] text-slate-400">
-            Balances are recorded monthly, so finer views group those points.
-          </p>
         </Card>
       )}
     </div>

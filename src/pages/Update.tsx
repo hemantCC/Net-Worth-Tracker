@@ -1,10 +1,16 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { ArrowLeft } from "lucide-react";
 import { Button, Card, Input } from "@/ui/primitives";
 import { useStore } from "@/store";
 import { currentMonth, currencySymbol, parseMoney } from "@/calc";
 
 /** Update the balances of a chosen month — the habit that brings users back. */
-export default function UpdatePage({ initialMonth, onSaved }: { initialMonth: string; onSaved: () => void }) {
+export default function UpdatePage({ initialMonth, onSaved, onBack }: {
+  initialMonth: string;
+  onSaved: () => void;
+  /** Exit without saving (iOS PWA users have no other back affordance here). */
+  onBack: () => void;
+}) {
   const { state, lastBalance, saveMonth } = useStore();
   const prefix = currencySymbol(state.currencyCode) + " ";
   const [month, setMonth] = useState(initialMonth);
@@ -68,7 +74,13 @@ export default function UpdatePage({ initialMonth, onSaved }: { initialMonth: st
           </div>
         ))}
       </Card>
-      <Button size="lg" className="mt-4 w-full" onClick={save}>Save update</Button>
+      <div className="flex flex-col gap-2 sm:flex-row">
+        <Button size="lg" variant="outline" className="flex items-center justify-center gap-2 sm:flex-1"
+          onClick={onBack}>
+          <ArrowLeft size={18} /> Back
+        </Button>
+        <Button size="lg" className="sm:flex-1" onClick={save}>Save update</Button>
+      </div>
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { CalendarDays, Home, Landmark, Settings, Target, TrendingUp } from "lucide-react";
 import { StoreProvider, useStore } from "@/store";
 import SetupPage from "@/pages/Setup";
@@ -26,22 +26,42 @@ const AppInner = () => {
   /** Month being updated, or null when browsing tabs. */
   const [updatingMonth, setUpdatingMonth] = useState<string | null>(null);
 
+  const closeUpdate = () => {
+    setUpdatingMonth(null);
+    // Pop our history entry so the browser stack stays balanced (iOS back-swipe).
+    if (window.history.state?.networthUpdate) window.history.back();
+  };
+
+  const openUpdate = (month: string) => {
+    // Push a history entry so the iOS back-swipe / browser Back exits the update.
+    window.history.pushState({ networthUpdate: true }, "");
+    setUpdatingMonth(month);
+  };
+
+  useEffect(() => {
+    // Browser/PWA back (iOS edge-swipe) leaves the update screen without saving.
+    const onPopState = () => setUpdatingMonth(null);
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, []);
+
   if (!configured) return <SetupPage />;
 
   const page = updatingMonth !== null ? (
     <UpdatePage
       key={updatingMonth}
       initialMonth={updatingMonth}
-      onSaved={() => { setUpdatingMonth(null); setTab("history"); }}
+      onSaved={() => { closeUpdate(); setTab("history"); }}
+      onBack={closeUpdate}
     />
   ) : (
     <>
       {tab === "home" && <Dashboard />}
-      {tab === "accounts" && <Accounts onUpdate={() => setUpdatingMonth(currentMonth())} />}
+      {tab === "accounts" && <Accounts onUpdate={() => openUpdate(currentMonth())} />}
       {tab === "history" && (
         <History
-          onRecord={() => setUpdatingMonth(currentMonth())}
-          onEditMonth={(m) => setUpdatingMonth(m)}
+          onRecord={() => openUpdate(currentMonth())}
+          onEditMonth={(m) => openUpdate(m)}
         />
       )}
       {tab === "plan" && <Plan />}
@@ -67,7 +87,7 @@ const AppInner = () => {
           {nav.map(({ id, label, icon: Icon }) => (
             <button
               key={id}
-              onClick={() => { setTab(id); setUpdatingMonth(null); }}
+              onClick={() => { setTab(id); closeUpdate(); }}
               className={`group flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${
                 id === tab
                   ? "bg-brand-100 text-brand-700"
@@ -100,7 +120,7 @@ const AppInner = () => {
           {nav.map(({ id, label, icon: Icon }) => (
             <button
               key={id}
-              onClick={() => { setTab(id); setUpdatingMonth(null); }}
+              onClick={() => { setTab(id); closeUpdate(); }}
               className={`flex flex-1 flex-col items-center gap-0.5 py-2 text-[11px] font-medium transition-colors ${
                 id === tab ? "text-brand-600" : "text-slate-400"
               }`}

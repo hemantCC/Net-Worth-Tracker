@@ -1,12 +1,12 @@
 import { useState } from "react";
 import { Button, Card, Input } from "@/ui/primitives";
 import { useStore } from "@/store";
-import { currentMonth, parseMoney } from "@/calc";
+import { currentMonth, currencySymbol, parseMoney } from "@/calc";
 
 /** Update every balance on one screen — the habit that brings users back. */
 export default function UpdatePage({ onSaved }: { onSaved: () => void }) {
   const { state, lastBalance, saveMonth } = useStore();
-  const prefix = state.currencyCode === "CAD" ? "CA$ " : "$ ";
+  const prefix = currencySymbol(state.currencyCode) + " ";
   const [values, setValues] = useState<Record<string, string>>(() =>
     Object.fromEntries(
       state.accounts.map((a) => {

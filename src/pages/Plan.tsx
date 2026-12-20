@@ -1,10 +1,10 @@
 import { Card, CardTitle } from "@/ui/primitives";
 import { useStore } from "@/store";
-import { fiProgress, fireTarget, money, netWorth, netWorthSeries, yearsToTarget } from "@/calc";
+import { currencySuffix, fiProgress, fireTarget, money, netWorth, netWorthSeries, yearsToTarget } from "@/calc";
 
 export default function Plan() {
   const { state } = useStore();
-  const suffix = state.currencyCode === "CAD" ? " CAD" : "";
+  const suffix = currencySuffix(state.currencyCode);
   const target = fireTarget(state.yearlyExpenses);
   const months = Object.keys(state.snapshots).sort();
   const worth = months.length ? netWorth(state.accounts, state.snapshots[months[months.length - 1]]) : 0;

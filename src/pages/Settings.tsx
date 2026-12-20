@@ -33,7 +33,7 @@ export default function Settings() {
         <div className="flex items-center justify-between border-b border-brand-100 py-3 last:border-0">
           <div>
             <p className="text-sm font-medium">Country</p>
-            <p className="text-xs text-slate-500">{state.country === "us" ? "United States (USD)" : "Canada (CAD)"}</p>
+            <p className="text-xs text-slate-500">{state.country === "us" ? "United States (USD)" : state.country === "ca" ? "Canada (CAD)" : "Europe (EUR)"}</p>
           </div>
           <Button variant="outline" size="sm" onClick={switchCountry}>Switch</Button>
         </div>

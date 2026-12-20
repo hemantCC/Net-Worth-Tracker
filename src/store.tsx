@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { initialState, isConfigured, type Account, type AppState, type Country } from "@/types";
+import { countryInfo, countryOrder, initialState, isConfigured, type Account, type AppState, type Country } from "@/types";
 
 /**
  * Single source of truth. shortcut: localStorage JSON blob, no database yet —
@@ -51,15 +51,14 @@ export const StoreProvider = ({ children }: { children: ReactNode }) => {
       state,
       configured: isConfigured(state),
       setup: (country, yearlyExpenses) =>
-        setStateForKey({ country, currencyCode: country === "us" ? "USD" : "CAD", yearlyExpenses }),
+        setStateForKey({ country, currencyCode: countryInfo[country].currencyCode, yearlyExpenses }),
       setPremium: (premium) => setStateForKey({ premium }),
       setExpenses: (yearlyExpenses) => setStateForKey({ yearlyExpenses }),
       switchCountry: () =>
-        setState((s) => ({
-          ...s,
-          country: s.country === "us" ? "ca" : "us",
-          currencyCode: s.country === "us" ? "CAD" : "USD",
-        })),
+        setState((s) => {
+          const next = countryOrder[(countryOrder.indexOf(s.country) + 1) % countryOrder.length];
+          return { ...s, country: next, currencyCode: countryInfo[next].currencyCode };
+        }),
       addAccount: (name, type) =>
         setState((s) => ({
           ...s,

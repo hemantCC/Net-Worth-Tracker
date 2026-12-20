@@ -1,11 +1,11 @@
 import { Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { Button, Card, CardTitle } from "@/ui/primitives";
 import { useStore } from "@/store";
-import { fiProgress, fireTarget, money, netWorth, netWorthSeries, yearsToTarget } from "@/calc";
+import { currencySuffix, fiProgress, fireTarget, money, netWorth, netWorthSeries, yearsToTarget } from "@/calc";
 
 export default function Dashboard({ onUpdate }: { onUpdate: () => void }) {
   const { state } = useStore();
-  const suffix = state.currencyCode === "CAD" ? " CAD" : "";
+  const suffix = currencySuffix(state.currencyCode);
 
   const months = Object.keys(state.snapshots).sort();
   const latest = months[months.length - 1];

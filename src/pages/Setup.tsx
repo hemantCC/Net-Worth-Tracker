@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Button, Input } from "@/ui/primitives";
 import { useStore } from "@/store";
 import { parseMoney } from "@/calc";
-import type { Country } from "@/types";
+import { countryInfo, countryOrder, type Country } from "@/types";
 
 export default function SetupPage() {
   const { setup } = useStore();
@@ -22,9 +22,15 @@ export default function SetupPage() {
       </div>
 
       <p className="mb-2 text-sm font-medium">Where do you live?</p>
-      <div className="mb-6 grid grid-cols-2 gap-3">
-        <CountryCard flag="🇺🇸" name="United States" currency="USD" selected={country === "us"} onClick={() => setCountry("us")} />
-        <CountryCard flag="🇨🇦" name="Canada" currency="CAD" selected={country === "ca"} onClick={() => setCountry("ca")} />
+      <div className="mb-6 grid grid-cols-3 gap-2 sm:gap-3">
+        {countryOrder.map((c) => (
+          <CountryCard
+            key={c}
+            country={c}
+            selected={country === c}
+            onClick={() => setCountry(c)}
+          />
+        ))}
       </div>
 
       <p className="mb-2 text-sm font-medium">Yearly expenses (optional)</p>
@@ -39,21 +45,22 @@ export default function SetupPage() {
   );
 }
 
-const CountryCard = ({ flag, name, currency, selected, onClick }: {
-  flag: string;
-  name: string;
-  currency: string;
+const CountryCard = ({ country, selected, onClick }: {
+  country: Country;
   selected: boolean;
   onClick: () => void;
-}) => (
-  <button
-    onClick={onClick}
-    className={`rounded-2xl border-2 px-3 py-4 transition-colors ${
-      selected ? "border-brand-500 bg-brand-100" : "border-brand-100 bg-white hover:bg-brand-50"
-    }`}
-  >
-    <div className="text-3xl">{flag}</div>
-    <div className="mt-1 text-sm font-medium">{name}</div>
-    <div className="text-xs text-slate-500">{currency}</div>
-  </button>
-);
+}) => {
+  const { label, flag, currencyCode } = countryInfo[country];
+  return (
+    <button
+      onClick={onClick}
+      className={`rounded-2xl border-2 px-2 py-4 transition-colors ${
+        selected ? "border-brand-500 bg-brand-100" : "border-brand-100 bg-white hover:bg-brand-50"
+      }`}
+    >
+      <div className="text-3xl">{flag}</div>
+      <div className="mt-1 truncate text-xs font-medium sm:text-sm">{label}</div>
+      <div className="text-xs text-slate-500">{currencyCode}</div>
+    </button>
+  );
+};

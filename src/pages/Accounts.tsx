@@ -7,14 +7,14 @@ import {
 } from "@tanstack/react-table";
 import { Button, Card, Dialog, Input, Select } from "@/ui/primitives";
 import { useStore } from "@/store";
-import { canAddAccount, money, typeOptionsFor } from "@/calc";
+import { canAddAccount, currencySuffix, money, typeOptionsFor } from "@/calc";
 import { isDebt, type Account } from "@/types";
 
 const columnHelper = createColumnHelper<Account>();
 
 export default function Accounts() {
   const { state, addAccount, updateAccount, removeAccount } = useStore();
-  const suffix = state.currencyCode === "CAD" ? " CAD" : "";
+  const suffix = currencySuffix(state.currencyCode);
   const [editing, setEditing] = useState<Account | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [paywallOpen, setPaywallOpen] = useState(false);

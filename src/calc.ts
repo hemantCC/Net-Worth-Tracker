@@ -48,6 +48,13 @@ export const currentMonth = (): string => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
 };
 
+export const currencySymbol = (code: string): string =>
+  code === "EUR" ? "€" : code === "CAD" ? "CA$" : "$";
+
+/** Amounts show a currency suffix everywhere except the US dollar. */
+export const currencySuffix = (code: string): string =>
+  code === "USD" ? "" : ` ${code}`;
+
 export const freeAccountLimit = 5;
 export const canAddAccount = (accounts: Account[], premium: boolean): boolean =>
   premium || accounts.length < freeAccountLimit;

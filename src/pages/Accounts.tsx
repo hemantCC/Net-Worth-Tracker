@@ -16,7 +16,7 @@ import { assetTypes, debtTypes, isDebt, type Account } from "@/types";
 const columnHelper = createColumnHelper<Account>();
 
 export default function Accounts({ onUpdate }: { onUpdate: () => void }) {
-  const { state, addAccount, updateAccount, removeAccount, setBalance, lastBalance } = useStore();
+  const { state, addAccount, updateAccount, removeAccount, setBalance } = useStore();
   const suffix = currencySuffix(state.currencyCode);
   const [editing, setEditing] = useState<Account | null>(null);
   const [editOpen, setEditOpen] = useState(false);

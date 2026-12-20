@@ -1,4 +1,4 @@
-import { accountTypes, assetTypes, debtTypes, isDebt, type Account, type Country, type Snapshots } from "@/types";
+import { assetTypes, debtTypes, isDebt, type Account, type Country, type Snapshots } from "@/types";
 
 /** All finance calculations — pure functions (ported from the Flutter version). */
 

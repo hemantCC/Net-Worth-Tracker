@@ -12,7 +12,7 @@ import { isDebt, type Account } from "@/types";
 
 const columnHelper = createColumnHelper<Account>();
 
-export default function Accounts() {
+export default function Accounts({ onUpdate }: { onUpdate: () => void }) {
   const { state, addAccount, updateAccount, removeAccount, setBalance, lastBalance } = useStore();
   const suffix = currencySuffix(state.currencyCode);
   const [editing, setEditing] = useState<Account | null>(null);
@@ -96,7 +96,11 @@ export default function Accounts() {
         </Card>
       )}
 
-      <Button size="lg" className="mt-4 w-full" onClick={openAdd}>Add account</Button>
+      <div className="mt-4 flex flex-col gap-2 sm:flex-row">
+        <Button size="lg" className="sm:flex-1" onClick={openAdd}>Add account</Button>
+        {/* Monthly balance update moved here from the Home screen. */}
+        <Button size="lg" variant="outline" className="sm:flex-1" onClick={onUpdate}>Update balances</Button>
+      </div>
 
       <AccountDialog
         // Key forces a fresh state (prepopulate) each time a different account

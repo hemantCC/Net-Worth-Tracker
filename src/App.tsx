@@ -30,8 +30,8 @@ const AppInner = () => {
     <UpdatePage onSaved={() => { setUpdating(false); setTab("home"); }} />
   ) : (
     <>
-      {tab === "home" && <Dashboard onUpdate={() => setUpdating(true)} />}
-      {tab === "accounts" && <Accounts />}
+      {tab === "home" && <Dashboard />}
+      {tab === "accounts" && <Accounts onUpdate={() => setUpdating(true)} />}
       {tab === "plan" && <Plan />}
       {tab === "calc" && <Calculation />}
       {tab === "settings" && <SettingsPage />}

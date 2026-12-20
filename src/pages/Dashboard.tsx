@@ -1,11 +1,18 @@
+import { useState } from "react";
 import { Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { Button, Card, CardTitle } from "@/ui/primitives";
+import { Card, CardTitle } from "@/ui/primitives";
 import { useStore } from "@/store";
-import { currencySuffix, fiProgress, fireTarget, money, netWorth, netWorthSeries, yearsToTarget } from "@/calc";
+import {
+  bucketedNetWorth, currencySuffix, fiProgress, fireTarget, money, netWorth, netWorthSeries, yearsToTarget,
+  type ChartGranularity,
+} from "@/calc";
 
-export default function Dashboard({ onUpdate }: { onUpdate: () => void }) {
+const granularities: ChartGranularity[] = ["daily", "weekly", "monthly", "yearly"];
+
+export default function Dashboard() {
   const { state } = useStore();
   const suffix = currencySuffix(state.currencyCode);
+  const [granularity, setGranularity] = useState<ChartGranularity>("monthly");
 
   const months = Object.keys(state.snapshots).sort();
   const latest = months[months.length - 1];
@@ -17,7 +24,7 @@ export default function Dashboard({ onUpdate }: { onUpdate: () => void }) {
   const change = series.length >= 2 ? series[series.length - 1] - series[series.length - 2] : null;
   const years = target > 0 ? yearsToTarget(series, target) : null;
 
-  const chartData = months.map((m) => ({ month: m, worth: netWorth(state.accounts, state.snapshots[m]) }));
+  const chartData = bucketedNetWorth(state.accounts, state.snapshots, granularity);
 
   return (
     <div>
@@ -51,25 +58,40 @@ export default function Dashboard({ onUpdate }: { onUpdate: () => void }) {
         </Card>
       )}
 
-      {chartData.length >= 2 && (
+      {/* ——— Net worth over time, switchable granularity ——— */}
+      {chartData.length >= 1 && (
         <Card className="mt-3 md:mt-4">
-          <CardTitle>History</CardTitle>
-          <div className="mt-2 h-40">
+          <div className="flex items-center justify-between">
+            <CardTitle>Net worth over time</CardTitle>
+            <div className="flex gap-0.5 rounded-lg bg-white p-1">
+              {granularities.map((g) => (
+                <button
+                  key={g}
+                  onClick={() => setGranularity(g)}
+                  className={`rounded-md px-2.5 py-1 text-xs font-medium capitalize transition-colors ${
+                    g === granularity ? "bg-brand-100 text-brand-600" : "text-slate-400 hover:text-brand-600"
+                  }`}
+                >
+                  {g === "daily" ? "D" : g === "weekly" ? "W" : g === "monthly" ? "M" : "Y"}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="mt-2 h-44">
             <ResponsiveContainer>
               <LineChart data={chartData}>
-                <XAxis dataKey="month" tick={{ fontSize: 11 }} stroke="#94a3b8" />
-                <YAxis tick={{ fontSize: 11 }} stroke="#94a3b8" width={48} />
+                <XAxis dataKey="label" tick={{ fontSize: 11 }} stroke="#94a3b8" minTickGap={20} />
+                <YAxis tick={{ fontSize: 11 }} stroke="#94a3b8" width={52} />
                 <Tooltip formatter={(v) => money(Number(v), suffix)} contentStyle={{ borderRadius: 12 }} />
                 <Line type="monotone" dataKey="worth" stroke="#4fa8f5" strokeWidth={2.5} dot={{ r: 3 }} />
               </LineChart>
             </ResponsiveContainer>
           </div>
+          <p className="mt-1 text-[11px] text-slate-400">
+            Balances are recorded monthly, so finer views group those points.
+          </p>
         </Card>
       )}
-
-      <Button size="lg" className="mt-4 w-full md:w-auto md:px-8" onClick={onUpdate}>
-        Monthly update
-      </Button>
     </div>
   );
 }

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Button, Input } from "@/ui/primitives";
+import { Button, Input, Select } from "@/ui/primitives";
 import { useStore } from "@/store";
 import { parseMoney } from "@/calc";
 import { countries, countryOrder, type Country } from "@/types";
@@ -22,24 +22,33 @@ export default function SetupPage() {
       </div>
 
       <p className="mb-2 text-sm font-medium">{t("Where do you live?")}</p>
-      <div className="mb-6 grid grid-cols-3 gap-2 sm:grid-cols-4 sm:gap-3">
-        {countryOrder.map((c) => {
-          const cfg = countries[c];
-          return (
-            <button
-              key={c}
-              onClick={() => setCountry(c)}
-              className={`rounded-2xl border-2 px-2 py-3 transition-colors ${
-                country === c ? "border-brand-500 bg-brand-100" : "border-brand-100 bg-surface hover:bg-brand-50"
-              }`}
-            >
-              <div className="text-2xl">{cfg.flag}</div>
-              <div className="mt-1 truncate text-xs font-medium">{cfg.label}</div>
-              <div className="text-[11px] text-slate-500">{cfg.currencyCode}</div>
-            </button>
-          );
-        })}
-      </div>
+      {/* Dropdown: scales to many countries better than a card grid. */}
+      <Select
+        value={country ?? ""}
+        onChange={(e) => setCountry((e.target.value || null) as Country | null)}
+        className="mb-3"
+      >
+        <option value="">— {t("Country")} —</option>
+        {countryOrder.map((c) => (
+          <option key={c} value={c}>
+            {countries[c].flag} {countries[c].label} ({countries[c].currencyCode})
+          </option>
+        ))}
+      </Select>
+
+      {/* Preview of the picked country so the choice feels concrete. */}
+      {country && (
+        <div className="mb-6 flex items-center gap-4 rounded-2xl border-2 border-brand-500 bg-brand-100 px-4 py-3">
+          <span className="text-3xl">{countries[country].flag}</span>
+          <div>
+            <p className="font-medium">{countries[country].label}</p>
+            <p className="text-xs text-slate-500">
+              Currency: {countries[country].currencyCode} · Default inflation: {(countries[country].inflation * 100).toFixed(1)}%
+            </p>
+          </div>
+        </div>
+      )}
+      {!country && <div className="mb-6" />}
 
       <p className="mb-2 text-sm font-medium">{t("Yearly expenses (optional)")}</p>
       <Input value={expenses} onChange={(e) => setExpenses(e.target.value)} placeholder="e.g. 40000" inputMode="decimal" className="mb-6" />

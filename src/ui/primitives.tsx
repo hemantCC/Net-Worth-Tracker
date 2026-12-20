@@ -14,7 +14,7 @@ export const CardTitle = ({ className, ...props }: React.HTMLAttributes<HTMLHead
 export const Input = ({ className, ...props }: React.InputHTMLAttributes<HTMLInputElement>) => (
   <input
     className={cn(
-      "w-full rounded-xl border-0 bg-white px-3 py-2.5 text-sm outline-none placeholder:text-slate-400",
+      "w-full rounded-xl border-0 bg-surface px-3 py-2.5 text-sm outline-none placeholder:text-slate-400",
       className,
     )}
     {...props}
@@ -22,7 +22,7 @@ export const Input = ({ className, ...props }: React.InputHTMLAttributes<HTMLInp
 );
 
 export const Select = ({ className, ...props }: React.SelectHTMLAttributes<HTMLSelectElement>) => (
-  <select className={cn("w-full rounded-xl border-0 bg-white px-3 py-2.5 text-sm outline-none", className)} {...props} />
+  <select className={cn("w-full rounded-xl border-0 bg-surface px-3 py-2.5 text-sm outline-none", className)} {...props} />
 );
 
 export const Dialog = ({ open, onClose, title, children }: {
@@ -38,7 +38,7 @@ export const Dialog = ({ open, onClose, title, children }: {
     )}
   >
     <div className="absolute inset-0 bg-slate-900/30" onClick={onClose} />
-    <div className="relative w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
+    <div className="relative w-full max-w-md rounded-2xl bg-surface p-6 shadow-xl">
       <h2 className="mb-4 text-lg font-semibold">{title}</h2>
       {children}
     </div>

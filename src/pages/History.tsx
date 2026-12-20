@@ -41,7 +41,7 @@ export default function History({ onRecord, onEditMonth }: {
               <button
                 key={m}
                 onClick={() => onEditMonth(m)}
-                className="flex w-full items-center justify-between border-b border-brand-100/60 px-4 py-3 text-left text-sm last:border-0 hover:bg-white/60"
+                className="flex w-full items-center justify-between border-b border-brand-100/60 px-4 py-3 text-left text-sm last:border-0 hover:bg-surface/60"
               >
                 <span className="font-medium">{monthLabel(m)}</span>
                 <span className="flex items-center gap-3">

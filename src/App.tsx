@@ -19,12 +19,16 @@ const nav: Array<{ id: Tab; label: string; icon: typeof Home }> = [
   { id: "plan", label: "Retire Plan", icon: Target },
   { id: "settings", label: "Settings", icon: Settings },
 ];
-
 const AppInner = () => {
-  const { configured } = useStore();
+  const { configured, state, t } = useStore();
   const [tab, setTab] = useState<Tab>("home");
   /** Month being updated, or null when browsing tabs. */
   const [updatingMonth, setUpdatingMonth] = useState<string | null>(null);
+
+  // Apply the chosen theme to the document root (light/dark tokens in index.css).
+  useEffect(() => {
+    document.documentElement.classList.toggle("dark", state.theme === "dark");
+  }, [state.theme]);
 
   const closeUpdate = () => {
     setUpdatingMonth(null);
@@ -72,7 +76,7 @@ const AppInner = () => {
   return (
     <div className="min-h-screen md:flex">
       {/* ——— Web sidebar ——— */}
-      <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r border-brand-100 bg-white md:flex">
+      <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r border-brand-100 bg-surface md:flex">
         <div className="flex items-center gap-2 px-6 py-6">
           <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-500 text-white">
             <TrendingUp size={18} />
@@ -95,7 +99,7 @@ const AppInner = () => {
               }`}
             >
               <Icon size={18} className={id === tab ? "text-brand-500" : "text-slate-400 group-hover:text-brand-500"} />
-              {label}
+              {t(label)}
               <span className={`ml-auto h-5 w-1 rounded-full transition-opacity ${id === tab ? "bg-brand-500" : "opacity-0"}`} />
             </button>
           ))}
@@ -109,14 +113,14 @@ const AppInner = () => {
       {/* ——— Content ——— */}
       <main className="mx-auto w-full max-w-3xl px-4 pb-28 pt-6 md:min-w-0 md:max-w-none md:flex-1 md:px-10 md:pb-10 md:pt-8">
         <h1 className="mb-5 text-xl font-semibold text-slate-800 md:mb-6 md:text-2xl">
-          {updatingMonth !== null ? "Monthly Update" : tab === "home" ? "Net Worth" : nav.find((t) => t.id === tab)?.label}
+          {updatingMonth !== null ? t("Monthly Update") : tab === "home" ? t("Net Worth") : t(nav.find((n) => n.id === tab)?.label ?? "")}
         </h1>
         {page}
       </main>
 
       {/* ——— Mobile bottom nav ——— */}
       {updatingMonth === null && (
-        <nav className="fixed inset-x-0 bottom-0 z-10 flex border-t border-brand-100 bg-white md:hidden">
+        <nav className="fixed inset-x-0 bottom-0 z-10 flex border-t border-brand-100 bg-surface md:hidden">
           {nav.map(({ id, label, icon: Icon }) => (
             <button
               key={id}
@@ -128,7 +132,7 @@ const AppInner = () => {
               <span className={`flex h-8 w-12 items-center justify-center rounded-xl ${id === tab ? "bg-brand-100" : ""}`}>
                 <Icon size={18} />
               </span>
-              {label}
+              {t(label)}
             </button>
           ))}
         </nav>

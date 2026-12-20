@@ -88,7 +88,7 @@ export default function Accounts({ onUpdate }: { onUpdate: () => void }) {
             </thead>
             <tbody>
               {table.getRowModel().rows.map((row) => (
-                <tr key={row.id} className="cursor-pointer border-b border-brand-100/60 last:border-0 hover:bg-white/60"
+                <tr key={row.id} className="cursor-pointer border-b border-brand-100/60 last:border-0 hover:bg-surface/60"
                     onClick={() => { setEditing(row.original); setEditOpen(true); }}>
                   {row.getVisibleCells().map((cell) => (
                     <td key={cell.id} className="px-4 py-3">{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>

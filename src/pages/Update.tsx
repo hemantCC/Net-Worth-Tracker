@@ -48,7 +48,7 @@ export default function UpdatePage({ initialMonth, onSaved, onBack }: {
           value={month}
           max={currentMonth()}
           onChange={(e) => setMonth(e.target.value || currentMonth())}
-          className="rounded-xl border-0 bg-white px-3 py-2 text-sm outline-none"
+          className="rounded-xl border-0 bg-surface px-3 py-2 text-sm outline-none"
         />
         {state.snapshots[month] && (
           <span className="text-[11px] text-slate-400">Already recorded — saving will overwrite</span>

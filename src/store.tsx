@@ -1,5 +1,9 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { countryInfo, countryOrder, defaultInflation, defaultWithdrawalRate, initialState, isConfigured, type Account, type AppState, type Country } from "@/types";
+import {
+  countries, defaultWithdrawalRate, initialState, isConfigured,
+  type Account, type AppState, type Country,
+} from "@/types";
+import { translate, type Lang } from "@/i18n";
 import { currentMonth } from "@/calc";
 
 /**
@@ -13,6 +17,9 @@ const load = (): AppState => {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return initialState;
     const parsed = { ...initialState, ...JSON.parse(raw) } as AppState;
+    // Migration: unknown country (e.g. old "eu") falls back to a valid one.
+    if (!(parsed.country in countries)) parsed.country = "us";
+    parsed.currencyCode = countries[parsed.country].currencyCode;
     return parsed;
   } catch {
     return initialState; // corrupt state: start fresh rather than crash
@@ -22,10 +29,14 @@ const load = (): AppState => {
 interface Store {
   state: AppState;
   configured: boolean;
+  t: (key: string) => string;
   setup: (country: Country, yearlyExpenses: number) => void;
   setPremium: (v: boolean) => void;
   setExpenses: (v: number) => void;
-  switchCountry: () => void;
+  setCountry: (country: Country) => void;
+  setCurrency: (code: string) => void;
+  setLanguage: (lang: Lang) => void;
+  setTheme: (theme: "light" | "dark") => void;
   reset: () => void;
   setWithdrawalRate: (v: number) => void;
   setInflation: (v: number) => void;
@@ -56,22 +67,26 @@ export const StoreProvider = ({ children }: { children: ReactNode }) => {
     return {
       state,
       configured: isConfigured(state),
+      t: (key: string) => translate(state.language, key),
       setup: (country, yearlyExpenses) =>
         setStateForKey({
           country,
-          currencyCode: countryInfo[country].currencyCode,
+          currencyCode: countries[country].currencyCode,
           yearlyExpenses,
-          inflation: defaultInflation[country],
+          inflation: countries[country].inflation,
           setupDone: true,
         }),
       setPremium: (premium) => setStateForKey({ premium }),
       setExpenses: (yearlyExpenses) => setStateForKey({ yearlyExpenses }),
-      switchCountry: () =>
-        setState((s) => {
-          const next = countryOrder[(countryOrder.indexOf(s.country) + 1) % countryOrder.length];
-          // Assumptions follow the country: its default inflation applies now.
-          return { ...s, country: next, currencyCode: countryInfo[next].currencyCode, inflation: defaultInflation[next] };
+      setCountry: (country) =>
+        setStateForKey({
+          country,
+          currencyCode: countries[country].currencyCode, // default, user may override
+          inflation: countries[country].inflation,
         }),
+      setCurrency: (currencyCode) => setStateForKey({ currencyCode }),
+      setLanguage: (language) => setStateForKey({ language }),
+      setTheme: (theme) => setStateForKey({ theme }),
       reset: () => setState(initialState),
       setWithdrawalRate: (withdrawalRate) => setStateForKey({ withdrawalRate }),
       setInflation: (inflation) => setStateForKey({ inflation }),
@@ -79,14 +94,13 @@ export const StoreProvider = ({ children }: { children: ReactNode }) => {
         setState((s) => ({
           ...s,
           withdrawalRate: defaultWithdrawalRate,
-          inflation: defaultInflation[s.country],
+          inflation: countries[s.country].inflation,
         })),
-      addAccount: (name, type): Account =>
-        (() => {
-          const account: Account = { id: crypto.randomUUID(), name, type };
-          setState((s) => ({ ...s, accounts: [...s.accounts, account] }));
-          return account;
-        })(),
+      addAccount: (name, type): Account => {
+        const account: Account = { id: crypto.randomUUID(), name, type };
+        setState((s) => ({ ...s, accounts: [...s.accounts, account] }));
+        return account;
+      },
       /** Writes one account's balance into the current month's snapshot. */
       setBalance: (id, value) =>
         setState((s) => {

@@ -1,7 +1,7 @@
 import { Button, Card, CardTitle, Input } from "@/ui/primitives";
 import { useStore } from "@/store";
 import { currencySuffix, fireTarget, inflatedTarget, money, netWorthSeries, parseMoney, yearsToTarget } from "@/calc";
-import { countryInfo, defaultInflation, defaultWithdrawalRate } from "@/types";
+import { countries, defaultWithdrawalRate } from "@/types";
 
 /** Percent input: commits on blur; blank/garbage leaves the stored value unchanged. */
 const PercentInput = ({ value, onCommit }: { value: number; onCommit: (v: number) => void }) => (
@@ -28,7 +28,8 @@ export default function Calculation() {
   const series = netWorthSeries(state.accounts, state.snapshots);
   const years = yearsToTarget(series, target);
   const futureTarget = inflatedTarget(target, state.inflation, years);
-  const isDefault = state.withdrawalRate === defaultWithdrawalRate && state.inflation === defaultInflation[state.country];
+  const countryDefaultInflation = countries[state.country].inflation;
+  const isDefault = state.withdrawalRate === defaultWithdrawalRate && state.inflation === countryDefaultInflation;
 
   return (
     <div>
@@ -50,7 +51,7 @@ export default function Calculation() {
               <span>%</span>
             </span>
           </Row>
-          <Row label={`Inflation (default for ${countryInfo[state.country].label}: ${(defaultInflation[state.country] * 100).toFixed(1)}%)`}>
+          <Row label={`Inflation (long-run average for ${countries[state.country].label}: ${(countryDefaultInflation * 100).toFixed(1)}%)`}>
             <span className="flex items-center gap-1">
               <PercentInput value={state.inflation} onCommit={setInflation} />
               <span>%</span>

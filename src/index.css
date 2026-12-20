@@ -6,10 +6,28 @@
   --color-brand-500: #4fa8f5;
   --color-brand-600: #2f8fe8;
   --color-brand-700: #1f74c4;
+  /* Surface: white in light, deep navy in dark. Components use bg-surface. */
+  --color-surface: #ffffff;
+}
+
+/* Dark mode: invert the token scale; components pick it up without changes. */
+.dark {
+  --color-surface: #101827;
+  --color-brand-50: #172234;
+  --color-brand-100: #253750;
+  --color-brand-600: #7cc0fb;
+  --color-brand-700: #a5d3fc;
+  /* Invert the gray text scale so slate-800/600 usages stay readable. */
+  --color-slate-800: #e2e8f0;
+  --color-slate-700: #cbd5e1;
+  --color-slate-600: #94a3b8;
+  --color-slate-500: #8fa0b5;
+  --color-slate-400: #64748b;
+  --color-slate-200: #334155;
 }
 
 body {
-  @apply bg-white text-slate-800 antialiased;
+  @apply bg-surface text-slate-800 antialiased;
 }
 
 /* shadcn-style primitives rely on CSS variables for radius; keep one token. */

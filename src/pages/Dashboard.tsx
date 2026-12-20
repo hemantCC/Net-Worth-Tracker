@@ -50,7 +50,7 @@ export default function Dashboard() {
             <CardTitle>Financial independence</CardTitle>
             <span className="font-bold">{Math.round(progress * 100)}%</span>
           </div>
-          <div className="mt-3 h-2.5 w-full rounded-full bg-white">
+          <div className="mt-3 h-2.5 w-full rounded-full bg-surface">
             <div className="h-2.5 rounded-full bg-brand-500 transition-all" style={{ width: `${progress * 100}%` }} />
           </div>
           <p className="mt-3 text-xs text-slate-500">
@@ -67,7 +67,7 @@ export default function Dashboard() {
           <div className="flex items-center justify-between">
             <CardTitle>Net worth over time</CardTitle>
             {granularities.length > 1 && (
-              <div className="flex gap-0.5 rounded-lg bg-white p-1">
+              <div className="flex gap-0.5 rounded-lg bg-surface p-1">
                 {granularities.map((g) => (
                   <button
                     key={g}

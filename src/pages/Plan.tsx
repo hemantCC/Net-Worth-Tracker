@@ -26,7 +26,7 @@ export default function Plan() {
 
       <Card className="mt-3 md:mt-4">
         <CardTitle>You're {target === 0 ? "—" : `${Math.round(progress * 100)}%`} there</CardTitle>
-        <div className="mt-3 h-2.5 w-full rounded-full bg-white">
+        <div className="mt-3 h-2.5 w-full rounded-full bg-surface">
           <div className="h-2.5 rounded-full bg-brand-500 transition-all" style={{ width: `${progress * 100}%` }} />
         </div>
         <p className="mt-3 text-xs text-slate-500">

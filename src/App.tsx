@@ -1,19 +1,21 @@
 import { useState } from "react";
-import { Home, Landmark, Settings, Target, TrendingUp } from "lucide-react";
+import { Calculator, Home, Landmark, Settings, Target, TrendingUp } from "lucide-react";
 import { StoreProvider, useStore } from "@/store";
 import SetupPage from "@/pages/Setup";
 import Dashboard from "@/pages/Dashboard";
 import Accounts from "@/pages/Accounts";
 import UpdatePage from "@/pages/Update";
 import Plan from "@/pages/Plan";
+import Calculation from "@/pages/Calculation";
 import SettingsPage from "@/pages/Settings";
 
-type Tab = "home" | "accounts" | "plan" | "settings";
+type Tab = "home" | "accounts" | "plan" | "calc" | "settings";
 
 const nav: Array<{ id: Tab; label: string; icon: typeof Home }> = [
   { id: "home", label: "Home", icon: Home },
   { id: "accounts", label: "Accounts", icon: Landmark },
   { id: "plan", label: "Plan", icon: Target },
+  { id: "calc", label: "Calculation", icon: Calculator },
   { id: "settings", label: "Settings", icon: Settings },
 ];
 
@@ -31,6 +33,7 @@ const AppInner = () => {
       {tab === "home" && <Dashboard onUpdate={() => setUpdating(true)} />}
       {tab === "accounts" && <Accounts />}
       {tab === "plan" && <Plan />}
+      {tab === "calc" && <Calculation />}
       {tab === "settings" && <SettingsPage />}
     </>
   );

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { ArrowLeft } from "lucide-react";
 import { Button, Card, Input } from "@/ui/primitives";
 import { useStore } from "@/store";

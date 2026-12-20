@@ -1,0 +1,59 @@
+import { useState } from "react";
+import { Button, Input } from "@/ui/primitives";
+import { useStore } from "@/store";
+import { parseMoney } from "@/calc";
+import type { Country } from "@/types";
+
+export default function SetupPage() {
+  const { setup } = useStore();
+  const [country, setCountry] = useState<Country | null>(null);
+  const [expenses, setExpenses] = useState("");
+
+  return (
+    <div className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-6">
+      <div className="mb-8 text-center">
+        <div className="text-5xl">💰</div>
+        <h1 className="mt-4 text-2xl font-semibold text-slate-800">Welcome</h1>
+        <p className="mt-2 text-sm text-slate-500">
+          Track your net worth in 2 minutes a month.
+          <br />
+          Your data never leaves your device.
+        </p>
+      </div>
+
+      <p className="mb-2 text-sm font-medium">Where do you live?</p>
+      <div className="mb-6 grid grid-cols-2 gap-3">
+        <CountryCard flag="🇺🇸" name="United States" currency="USD" selected={country === "us"} onClick={() => setCountry("us")} />
+        <CountryCard flag="🇨🇦" name="Canada" currency="CAD" selected={country === "ca"} onClick={() => setCountry("ca")} />
+      </div>
+
+      <p className="mb-2 text-sm font-medium">Yearly expenses (optional)</p>
+      <Input value={expenses} onChange={(e) => setExpenses(e.target.value)} placeholder="e.g. 40000" inputMode="decimal" className="mb-6" />
+
+      <Button size="lg" disabled={!country} onClick={() => setup(country!, parseMoney(expenses))}>
+        Get started
+      </Button>
+
+      <p className="mt-10 text-center text-xs text-slate-400">For education only, not financial advice.</p>
+    </div>
+  );
+}
+
+const CountryCard = ({ flag, name, currency, selected, onClick }: {
+  flag: string;
+  name: string;
+  currency: string;
+  selected: boolean;
+  onClick: () => void;
+}) => (
+  <button
+    onClick={onClick}
+    className={`rounded-2xl border-2 px-3 py-4 transition-colors ${
+      selected ? "border-brand-500 bg-brand-100" : "border-brand-100 bg-white hover:bg-brand-50"
+    }`}
+  >
+    <div className="text-3xl">{flag}</div>
+    <div className="mt-1 text-sm font-medium">{name}</div>
+    <div className="text-xs text-slate-500">{currency}</div>
+  </button>
+);

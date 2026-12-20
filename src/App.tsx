@@ -1,0 +1,112 @@
+import { useState } from "react";
+import { Home, Landmark, Settings, Target, TrendingUp } from "lucide-react";
+import { StoreProvider, useStore } from "@/store";
+import SetupPage from "@/pages/Setup";
+import Dashboard from "@/pages/Dashboard";
+import Accounts from "@/pages/Accounts";
+import UpdatePage from "@/pages/Update";
+import Plan from "@/pages/Plan";
+import SettingsPage from "@/pages/Settings";
+
+type Tab = "home" | "accounts" | "plan" | "settings";
+
+const nav: Array<{ id: Tab; label: string; icon: typeof Home }> = [
+  { id: "home", label: "Home", icon: Home },
+  { id: "accounts", label: "Accounts", icon: Landmark },
+  { id: "plan", label: "Plan", icon: Target },
+  { id: "settings", label: "Settings", icon: Settings },
+];
+
+const AppInner = () => {
+  const { configured } = useStore();
+  const [tab, setTab] = useState<Tab>("home");
+  const [updating, setUpdating] = useState(false);
+
+  if (!configured) return <SetupPage />;
+
+  const page = updating ? (
+    <UpdatePage onSaved={() => { setUpdating(false); setTab("home"); }} />
+  ) : (
+    <>
+      {tab === "home" && <Dashboard onUpdate={() => setUpdating(true)} />}
+      {tab === "accounts" && <Accounts />}
+      {tab === "plan" && <Plan />}
+      {tab === "settings" && <SettingsPage />}
+    </>
+  );
+
+  return (
+    <div className="min-h-screen md:flex">
+      {/* ——— Web sidebar ——— */}
+      <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r border-brand-100 bg-white md:flex">
+        <div className="flex items-center gap-2 px-6 py-6">
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-500 text-white">
+            <TrendingUp size={18} />
+          </span>
+          <div>
+            <p className="text-sm font-bold leading-tight text-slate-800">Net Worth</p>
+            <p className="text-xs leading-tight text-brand-600">FIRE Tracker</p>
+          </div>
+        </div>
+
+        <nav className="flex-1 space-y-1 px-3 py-2">
+          {nav.map(({ id, label, icon: Icon }) => (
+            <button
+              key={id}
+              onClick={() => { setTab(id); setUpdating(false); }}
+              className={`group flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${
+                id === tab
+                  ? "bg-brand-100 text-brand-700"
+                  : "text-slate-500 hover:bg-brand-50 hover:text-brand-600"
+              }`}
+            >
+              <Icon size={18} className={id === tab ? "text-brand-500" : "text-slate-400 group-hover:text-brand-500"} />
+              {label}
+              <span className={`ml-auto h-5 w-1 rounded-full transition-opacity ${id === tab ? "bg-brand-500" : "opacity-0"}`} />
+            </button>
+          ))}
+        </nav>
+
+        <p className="border-t border-brand-100 px-6 py-4 text-xs leading-relaxed text-slate-400">
+          🔒 Your data never leaves your device.
+        </p>
+      </aside>
+
+      {/* ——— Content ——— */}
+      <main className="mx-auto w-full max-w-3xl px-4 pb-28 pt-6 md:min-w-0 md:max-w-none md:flex-1 md:px-10 md:pb-10 md:pt-8">
+        <h1 className="mb-5 text-xl font-semibold text-slate-800 md:mb-6 md:text-2xl">
+          {updating ? "Monthly Update" : tab === "home" ? "Net Worth" : nav.find((t) => t.id === tab)?.label}
+        </h1>
+        {page}
+      </main>
+
+      {/* ——— Mobile bottom nav ——— */}
+      {!updating && (
+        <nav className="fixed inset-x-0 bottom-0 z-10 flex border-t border-brand-100 bg-white md:hidden">
+          {nav.map(({ id, label, icon: Icon }) => (
+            <button
+              key={id}
+              onClick={() => { setTab(id); setUpdating(false); }}
+              className={`flex flex-1 flex-col items-center gap-0.5 py-2 text-[11px] font-medium transition-colors ${
+                id === tab ? "text-brand-600" : "text-slate-400"
+              }`}
+            >
+              <span className={`flex h-8 w-12 items-center justify-center rounded-xl ${id === tab ? "bg-brand-100" : ""}`}>
+                <Icon size={18} />
+              </span>
+              {label}
+            </button>
+          ))}
+        </nav>
+      )}
+    </div>
+  );
+};
+
+export default function App() {
+  return (
+    <StoreProvider>
+      <AppInner />
+    </StoreProvider>
+  );
+}

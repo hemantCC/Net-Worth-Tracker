@@ -1,0 +1,103 @@
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { initialState, isConfigured, type Account, type AppState, type Country } from "@/types";
+
+/**
+ * Single source of truth. shortcut: localStorage JSON blob, no database yet —
+ * swap load/save for a real backend later; nothing outside this file persists.
+ */
+const STORAGE_KEY = "networth_state_v1";
+
+const load = (): AppState => {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return initialState;
+    const parsed = { ...initialState, ...JSON.parse(raw) } as AppState;
+    return parsed;
+  } catch {
+    return initialState; // corrupt state: start fresh rather than crash
+  }
+};
+
+interface Store {
+  state: AppState;
+  configured: boolean;
+  setup: (country: Country, yearlyExpenses: number) => void;
+  setPremium: (v: boolean) => void;
+  setExpenses: (v: number) => void;
+  switchCountry: () => void;
+  addAccount: (name: string, type: string) => void;
+  updateAccount: (id: string, name: string, type: string) => void;
+  removeAccount: (id: string) => void;
+  saveMonth: (month: string, balances: Record<string, number>) => void;
+  lastBalance: (id: string) => number;
+}
+
+const StoreContext = createContext<Store | null>(null);
+
+export const StoreProvider = ({ children }: { children: ReactNode }) => {
+  const [state, setState] = useState<AppState>(load);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch {
+      // Storage full/unavailable: app still works, data just won't persist.
+    }
+  }, [state]);
+
+  const store = useMemo<Store>(() => {
+    const setStateForKey = (patch: Partial<AppState>) => setState((s) => ({ ...s, ...patch }));
+    return {
+      state,
+      configured: isConfigured(state),
+      setup: (country, yearlyExpenses) =>
+        setStateForKey({ country, currencyCode: country === "us" ? "USD" : "CAD", yearlyExpenses }),
+      setPremium: (premium) => setStateForKey({ premium }),
+      setExpenses: (yearlyExpenses) => setStateForKey({ yearlyExpenses }),
+      switchCountry: () =>
+        setState((s) => ({
+          ...s,
+          country: s.country === "us" ? "ca" : "us",
+          currencyCode: s.country === "us" ? "CAD" : "USD",
+        })),
+      addAccount: (name, type) =>
+        setState((s) => ({
+          ...s,
+          accounts: [...s.accounts, { id: crypto.randomUUID(), name, type }],
+        })),
+      updateAccount: (id, name, type) =>
+        setState((s) => ({
+          ...s,
+          accounts: s.accounts.map((a) => (a.id === id ? { ...a, name, type } : a)),
+        })),
+      removeAccount: (id) =>
+        setState((s) => ({
+          ...s,
+          accounts: s.accounts.filter((a) => a.id !== id),
+          snapshots: Object.fromEntries(
+            Object.entries(s.snapshots).map(([m, b]) => [m, Object.fromEntries(Object.entries(b).filter(([k]) => k !== id))]),
+          ),
+        })),
+      saveMonth: (month, balances) =>
+        setState((s) => ({ ...s, snapshots: { ...s.snapshots, [month]: balances } })),
+      lastBalance: (id: string) => {
+        const months = Object.keys(state.snapshots).sort();
+        for (const m of [...months].reverse()) {
+          const b = state.snapshots[m][id];
+          if (b !== undefined) return b;
+        }
+        return 0;
+      },
+    };
+  }, [state]);
+
+  return <StoreContext.Provider value={store}>{children}</StoreContext.Provider>;
+};
+
+export const useStore = (): Store => {
+  const store = useContext(StoreContext);
+  if (!store) throw new Error("useStore must be used inside StoreProvider");
+  return store;
+};
+
+export type { Account };

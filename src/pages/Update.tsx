@@ -7,6 +7,7 @@ import { currentMonth, currencySymbol, parseMoney } from "@/calc";
 export default function UpdatePage({ onSaved }: { onSaved: () => void }) {
   const { state, lastBalance, saveMonth } = useStore();
   const prefix = currencySymbol(state.currencyCode) + " ";
+  const [month, setMonth] = useState(currentMonth());
   const [values, setValues] = useState<Record<string, string>>(() =>
     Object.fromEntries(
       state.accounts.map((a) => {
@@ -22,7 +23,7 @@ export default function UpdatePage({ onSaved }: { onSaved: () => void }) {
       // Debts are saved positive but subtracted in the net worth total.
       balances[a.id] = Math.abs(parseMoney(values[a.id] ?? ""));
     }
-    saveMonth(currentMonth(), balances);
+    saveMonth(month, balances);
     onSaved();
   };
 
@@ -32,7 +33,22 @@ export default function UpdatePage({ onSaved }: { onSaved: () => void }) {
 
   return (
     <div>
-      <p className="mb-3 text-sm font-medium text-brand-600">Enter this month's balances</p>
+      <p className="mb-3 text-sm font-medium text-brand-600">Enter the balances for this month</p>
+
+      <div className="mb-4 flex items-center gap-3">
+        <label className="text-xs font-medium text-slate-500">Month</label>
+        <input
+          type="month"
+          value={month}
+          max={currentMonth()}
+          onChange={(e) => setMonth(e.target.value || currentMonth())}
+          className="rounded-xl border-0 bg-white px-3 py-2 text-sm outline-none"
+        />
+        {state.snapshots[month] && (
+          <span className="text-[11px] text-slate-400">Already recorded — saving will overwrite</span>
+        )}
+      </div>
+
       <Card className="space-y-2">
         {state.accounts.map((a) => (
           <div key={a.id} className="flex items-center gap-3">

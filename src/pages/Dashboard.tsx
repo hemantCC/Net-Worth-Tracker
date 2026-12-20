@@ -11,7 +11,7 @@ export default function Dashboard({ onUpdate }: { onUpdate: () => void }) {
   const latest = months[months.length - 1];
   const balances = latest ? state.snapshots[latest] : {};
   const worth = netWorth(state.accounts, balances);
-  const target = fireTarget(state.yearlyExpenses);
+  const target = fireTarget(state.yearlyExpenses, state.withdrawalRate);
   const progress = fiProgress(worth, target);
   const series = netWorthSeries(state.accounts, state.snapshots);
   const change = series.length >= 2 ? series[series.length - 1] - series[series.length - 2] : null;
@@ -45,7 +45,7 @@ export default function Dashboard({ onUpdate }: { onUpdate: () => void }) {
           </div>
           <p className="mt-3 text-xs text-slate-500">
             {years === null
-              ? `Target: ${money(target, suffix)} (25x yearly expenses)`
+              ? `Target: ${money(target, suffix)} (${Math.round(1 / state.withdrawalRate)}x yearly expenses, the ${(state.withdrawalRate * 100).toFixed(1)}% rule)`
               : `At your pace, about ${years.toFixed(1)} years to go 🎉`}
           </p>
         </Card>

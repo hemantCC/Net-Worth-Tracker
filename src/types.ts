@@ -40,9 +40,15 @@ export interface AppState {
   yearlyExpenses: number;
   premium: boolean;
   setupDone: boolean;
+  withdrawalRate: number;
+  inflation: number;
   accounts: Account[];
   snapshots: Snapshots;
 }
+
+/** Long-run average inflation per region, used as the editable default. */
+export const defaultInflation: Record<Country, number> = { us: 0.03, ca: 0.025, eu: 0.02 };
+export const defaultWithdrawalRate = 0.04;
 
 export const initialState: AppState = {
   country: "us",
@@ -50,6 +56,8 @@ export const initialState: AppState = {
   yearlyExpenses: 0,
   premium: false,
   setupDone: false,
+  withdrawalRate: defaultWithdrawalRate,
+  inflation: defaultInflation.us,
   accounts: [],
   snapshots: {},
 };

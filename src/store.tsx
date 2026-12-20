@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { countryInfo, countryOrder, initialState, isConfigured, type Account, type AppState, type Country } from "@/types";
+import { countryInfo, countryOrder, defaultInflation, defaultWithdrawalRate, initialState, isConfigured, type Account, type AppState, type Country } from "@/types";
 
 /**
  * Single source of truth. shortcut: localStorage JSON blob, no database yet —
@@ -26,6 +26,9 @@ interface Store {
   setExpenses: (v: number) => void;
   switchCountry: () => void;
   reset: () => void;
+  setWithdrawalRate: (v: number) => void;
+  setInflation: (v: number) => void;
+  resetAssumptions: () => void;
   addAccount: (name: string, type: string) => void;
   updateAccount: (id: string, name: string, type: string) => void;
   removeAccount: (id: string) => void;
@@ -52,15 +55,30 @@ export const StoreProvider = ({ children }: { children: ReactNode }) => {
       state,
       configured: isConfigured(state),
       setup: (country, yearlyExpenses) =>
-        setStateForKey({ country, currencyCode: countryInfo[country].currencyCode, yearlyExpenses, setupDone: true }),
+        setStateForKey({
+          country,
+          currencyCode: countryInfo[country].currencyCode,
+          yearlyExpenses,
+          inflation: defaultInflation[country],
+          setupDone: true,
+        }),
       setPremium: (premium) => setStateForKey({ premium }),
       setExpenses: (yearlyExpenses) => setStateForKey({ yearlyExpenses }),
       switchCountry: () =>
         setState((s) => {
           const next = countryOrder[(countryOrder.indexOf(s.country) + 1) % countryOrder.length];
-          return { ...s, country: next, currencyCode: countryInfo[next].currencyCode };
+          // Assumptions follow the country: its default inflation applies now.
+          return { ...s, country: next, currencyCode: countryInfo[next].currencyCode, inflation: defaultInflation[next] };
         }),
       reset: () => setState(initialState),
+      setWithdrawalRate: (withdrawalRate) => setStateForKey({ withdrawalRate }),
+      setInflation: (inflation) => setStateForKey({ inflation }),
+      resetAssumptions: () =>
+        setState((s) => ({
+          ...s,
+          withdrawalRate: defaultWithdrawalRate,
+          inflation: defaultInflation[s.country],
+        })),
       addAccount: (name, type) =>
         setState((s) => ({
           ...s,

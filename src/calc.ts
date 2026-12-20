@@ -6,8 +6,13 @@ import { allTypes, isDebt, type Account, type Country, type Snapshots } from "@/
 export const netWorth = (accounts: Account[], balances: Record<string, number>): number =>
   accounts.reduce((sum, a) => sum + (balances[a.id] ?? 0) * (isDebt(a.type) ? -1 : 1), 0);
 
-/** FIRE target: yearly expenses / 4% rule = 25x expenses. */
-export const fireTarget = (yearlyExpenses: number): number => yearlyExpenses * 25;
+/** FIRE target: yearly expenses / withdrawal rate (4% rule => 25x). */
+export const fireTarget = (yearlyExpenses: number, withdrawalRate = 0.04): number =>
+  withdrawalRate <= 0 ? 0 : yearlyExpenses / withdrawalRate;
+
+/** What today's target equals in future money after `years` of inflation. */
+export const inflatedTarget = (target: number, inflation: number, years: number | null): number =>
+  years === null || target <= 0 ? target : target * Math.pow(1 + inflation, years);
 
 /** Progress toward financial independence, 0..1 (clamped). */
 export const fiProgress = (worth: number, target: number): number =>

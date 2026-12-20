@@ -1,1 +1,0 @@
-{"root":["./src/app.tsx","./src/calc.ts","./src/main.tsx","./src/store.tsx","./src/types.ts","./src/lib/utils.ts","./src/pages/accounts.tsx","./src/pages/dashboard.tsx","./src/pages/plan.tsx","./src/pages/settings.tsx","./src/pages/setup.tsx","./src/pages/update.tsx","./src/ui/button.tsx","./src/ui/primitives.tsx","./vite.config.ts"],"version":"5.7.3"}

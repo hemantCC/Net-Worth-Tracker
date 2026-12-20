@@ -8,9 +8,9 @@ export interface Account {
 
 /** Ready-made account types per country (US/CA per plan.md; EU per Phase 6). */
 export const accountTypes = {
-  us: ["Checking", "Savings", "Brokerage", "401(k)", "IRA", "Roth IRA", "HSA", "Home", "Vehicle", "Other asset"],
-  ca: ["Checking", "Savings", "GIC", "RRSP", "TFSA", "FHSA", "Home", "Vehicle", "Other asset"],
-  eu: ["Checking", "Savings", "Brokerage", "Pension", "ETF / Mutual funds", "Home", "Vehicle", "Other asset"],
+  us: ["Savings", "Brokerage", "401(k)", "IRA", "Roth IRA", "HSA", "Home", "Vehicle", "Other asset"],
+  ca: ["Savings", "GIC", "RRSP", "TFSA", "FHSA", "Home", "Vehicle", "Other asset"],
+  eu: ["Savings", "Brokerage", "Pension", "ETF / Mutual funds", "Home", "Vehicle", "Other asset"],
   debts: ["Credit card", "Mortgage", "Student loan", "Car loan", "Line of credit", "Other debt"],
 } as const;
 

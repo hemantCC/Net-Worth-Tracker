@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { countryInfo, countryOrder, defaultInflation, defaultWithdrawalRate, initialState, isConfigured, type Account, type AppState, type Country } from "@/types";
+import { currentMonth } from "@/calc";
 
 /**
  * Single source of truth. shortcut: localStorage JSON blob, no database yet —
@@ -29,8 +30,9 @@ interface Store {
   setWithdrawalRate: (v: number) => void;
   setInflation: (v: number) => void;
   resetAssumptions: () => void;
-  addAccount: (name: string, type: string) => void;
+  addAccount: (name: string, type: string) => Account;
   updateAccount: (id: string, name: string, type: string) => void;
+  setBalance: (id: string, value: number) => void;
   removeAccount: (id: string) => void;
   saveMonth: (month: string, balances: Record<string, number>) => void;
   lastBalance: (id: string) => number;
@@ -79,11 +81,19 @@ export const StoreProvider = ({ children }: { children: ReactNode }) => {
           withdrawalRate: defaultWithdrawalRate,
           inflation: defaultInflation[s.country],
         })),
-      addAccount: (name, type) =>
-        setState((s) => ({
-          ...s,
-          accounts: [...s.accounts, { id: crypto.randomUUID(), name, type }],
-        })),
+      addAccount: (name, type): Account =>
+        (() => {
+          const account: Account = { id: crypto.randomUUID(), name, type };
+          setState((s) => ({ ...s, accounts: [...s.accounts, account] }));
+          return account;
+        })(),
+      /** Writes one account's balance into the current month's snapshot. */
+      setBalance: (id, value) =>
+        setState((s) => {
+          const m = currentMonth();
+          const balances = { ...(s.snapshots[m] ?? {}), [id]: Math.abs(value) };
+          return { ...s, snapshots: { ...s.snapshots, [m]: balances } };
+        }),
       updateAccount: (id, name, type) =>
         setState((s) => ({
           ...s,

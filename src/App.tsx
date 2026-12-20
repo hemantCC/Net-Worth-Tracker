@@ -1,19 +1,22 @@
 import { useState } from "react";
-import { Calculator, Home, Landmark, Settings, Target, TrendingUp } from "lucide-react";
+import { CalendarDays, Calculator, Home, Landmark, Settings, Target, TrendingUp } from "lucide-react";
 import { StoreProvider, useStore } from "@/store";
 import SetupPage from "@/pages/Setup";
 import Dashboard from "@/pages/Dashboard";
 import Accounts from "@/pages/Accounts";
 import UpdatePage from "@/pages/Update";
+import History from "@/pages/History";
 import Plan from "@/pages/Plan";
 import Calculation from "@/pages/Calculation";
 import SettingsPage from "@/pages/Settings";
+import { currentMonth } from "@/calc";
 
-type Tab = "home" | "accounts" | "plan" | "calc" | "settings";
+type Tab = "home" | "accounts" | "history" | "plan" | "calc" | "settings";
 
 const nav: Array<{ id: Tab; label: string; icon: typeof Home }> = [
   { id: "home", label: "Home", icon: Home },
   { id: "accounts", label: "Accounts", icon: Landmark },
+  { id: "history", label: "History", icon: CalendarDays },
   { id: "plan", label: "Retire Plan", icon: Target },
   { id: "calc", label: "Calculation", icon: Calculator },
   { id: "settings", label: "Settings", icon: Settings },
@@ -22,16 +25,27 @@ const nav: Array<{ id: Tab; label: string; icon: typeof Home }> = [
 const AppInner = () => {
   const { configured } = useStore();
   const [tab, setTab] = useState<Tab>("home");
-  const [updating, setUpdating] = useState(false);
+  /** Month being updated, or null when browsing tabs. */
+  const [updatingMonth, setUpdatingMonth] = useState<string | null>(null);
 
   if (!configured) return <SetupPage />;
 
-  const page = updating ? (
-    <UpdatePage onSaved={() => { setUpdating(false); setTab("home"); }} />
+  const page = updatingMonth !== null ? (
+    <UpdatePage
+      key={updatingMonth}
+      initialMonth={updatingMonth}
+      onSaved={() => { setUpdatingMonth(null); setTab("history"); }}
+    />
   ) : (
     <>
       {tab === "home" && <Dashboard />}
-      {tab === "accounts" && <Accounts onUpdate={() => setUpdating(true)} />}
+      {tab === "accounts" && <Accounts onUpdate={() => setUpdatingMonth(currentMonth())} />}
+      {tab === "history" && (
+        <History
+          onRecord={() => setUpdatingMonth(currentMonth())}
+          onEditMonth={(m) => setUpdatingMonth(m)}
+        />
+      )}
       {tab === "plan" && <Plan />}
       {tab === "calc" && <Calculation />}
       {tab === "settings" && <SettingsPage />}
@@ -56,7 +70,7 @@ const AppInner = () => {
           {nav.map(({ id, label, icon: Icon }) => (
             <button
               key={id}
-              onClick={() => { setTab(id); setUpdating(false); }}
+              onClick={() => { setTab(id); setUpdatingMonth(null); }}
               className={`group flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${
                 id === tab
                   ? "bg-brand-100 text-brand-700"
@@ -78,18 +92,18 @@ const AppInner = () => {
       {/* ——— Content ——— */}
       <main className="mx-auto w-full max-w-3xl px-4 pb-28 pt-6 md:min-w-0 md:max-w-none md:flex-1 md:px-10 md:pb-10 md:pt-8">
         <h1 className="mb-5 text-xl font-semibold text-slate-800 md:mb-6 md:text-2xl">
-          {updating ? "Monthly Update" : tab === "home" ? "Net Worth" : nav.find((t) => t.id === tab)?.label}
+          {updatingMonth !== null ? "Monthly Update" : tab === "home" ? "Net Worth" : nav.find((t) => t.id === tab)?.label}
         </h1>
         {page}
       </main>
 
       {/* ——— Mobile bottom nav ——— */}
-      {!updating && (
+      {updatingMonth === null && (
         <nav className="fixed inset-x-0 bottom-0 z-10 flex border-t border-brand-100 bg-white md:hidden">
           {nav.map(({ id, label, icon: Icon }) => (
             <button
               key={id}
-              onClick={() => { setTab(id); setUpdating(false); }}
+              onClick={() => { setTab(id); setUpdatingMonth(null); }}
               className={`flex flex-1 flex-col items-center gap-0.5 py-2 text-[11px] font-medium transition-colors ${
                 id === tab ? "text-brand-600" : "text-slate-400"
               }`}

@@ -1,4 +1,4 @@
-import { allTypes, isDebt, type Account, type Country, type Snapshots } from "@/types";
+import { accountTypes, assetTypes, debtTypes, isDebt, type Account, type Country, type Snapshots } from "@/types";
 
 /** All finance calculations — pure functions (ported from the Flutter version). */
 
@@ -124,6 +124,34 @@ export const canAddAccount = (accounts: Account[], premium: boolean): boolean =>
 
 /** Type options for the dialog; keeps an existing type listed after a country switch. */
 export const typeOptionsFor = (country: Country, current?: string): string[] => {
-  const types = allTypes(country);
+  const types = [...assetTypes(country), ...debtTypes()];
   return current && !types.includes(current) ? [...types, current] : types;
+};
+
+/** Asset/debt groups so the picker answers "what does this type mean?" at a glance. */
+export const typeGroups = (
+  country: Country,
+  current?: string,
+): Array<{ label: string; options: string[] }> => {
+  const assets = assetTypes(country);
+  const debts = debtTypes();
+  // An existing foreign type (country switch) joins the group it belongs to.
+  const groups = [
+    {
+      label: "Assets ▲",
+      options: current && !assets.includes(current) && !debts.includes(current)
+        ? [...assets, current]
+        : assets,
+    },
+    {
+      label: "Debts ▼",
+      options: current && !assets.includes(current) && !debts.includes(current)
+        ? [...debts, current]
+        : debts,
+    },
+  ];
+  if (current && !debts.includes(current) && !isDebt(current) && !groups[0].options.includes(current)) {
+    groups[0].options = [...groups[0].options, current];
+  }
+  return groups;
 };

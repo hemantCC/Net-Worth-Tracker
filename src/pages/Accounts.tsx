@@ -5,10 +5,13 @@ import {
   getCoreRowModel,
   useReactTable,
 } from "@tanstack/react-table";
+import { ArrowLeft } from "lucide-react";
 import { Button, Card, Dialog, Input, Select } from "@/ui/primitives";
 import { useStore } from "@/store";
-import { canAddAccount, currencySuffix, currencySymbol, money, parseMoney, typeOptionsFor } from "@/calc";
-import { isDebt, type Account } from "@/types";
+import {
+  canAddAccount, currencySuffix, currencySymbol, money, parseMoney, typeGroups,
+} from "@/calc";
+import { assetTypes, debtTypes, isDebt, type Account } from "@/types";
 
 const columnHelper = createColumnHelper<Account>();
 
@@ -16,7 +19,8 @@ export default function Accounts({ onUpdate }: { onUpdate: () => void }) {
   const { state, addAccount, updateAccount, removeAccount, setBalance, lastBalance } = useStore();
   const suffix = currencySuffix(state.currencyCode);
   const [editing, setEditing] = useState<Account | null>(null);
-  const [dialogOpen, setDialogOpen] = useState(false);
+  const [editOpen, setEditOpen] = useState(false);
+  const [wizardOpen, setWizardOpen] = useState(false);
   const [paywallOpen, setPaywallOpen] = useState(false);
 
   const openAdd = () => {
@@ -24,8 +28,7 @@ export default function Accounts({ onUpdate }: { onUpdate: () => void }) {
       setPaywallOpen(true);
       return;
     }
-    setEditing(null);
-    setDialogOpen(true);
+    setWizardOpen(true);
   };
 
   const columns = useMemo(
@@ -53,7 +56,7 @@ export default function Accounts({ onUpdate }: { onUpdate: () => void }) {
         id: "actions",
         header: "",
         cell: ({ row }) => (
-          <Button variant="ghost" size="sm" onClick={() => { setEditing(row.original); setDialogOpen(true); }}>
+          <Button variant="ghost" size="sm" onClick={() => { setEditing(row.original); setEditOpen(true); }}>
             Edit
           </Button>
         ),
@@ -73,7 +76,8 @@ export default function Accounts({ onUpdate }: { onUpdate: () => void }) {
         </Card>
       ) : (
         <Card className="overflow-x-auto p-0">
-          <table className="w-full text-sm">            <thead>
+          <table className="w-full text-sm">
+            <thead>
               <tr className="border-b border-brand-100 text-left text-xs text-brand-600">
                 {table.getHeaderGroups().flatMap((hg) =>
                   hg.headers.map((h) => (
@@ -85,7 +89,7 @@ export default function Accounts({ onUpdate }: { onUpdate: () => void }) {
             <tbody>
               {table.getRowModel().rows.map((row) => (
                 <tr key={row.id} className="cursor-pointer border-b border-brand-100/60 last:border-0 hover:bg-white/60"
-                    onClick={() => { setEditing(row.original); setDialogOpen(true); }}>
+                    onClick={() => { setEditing(row.original); setEditOpen(true); }}>
                   {row.getVisibleCells().map((cell) => (
                     <td key={cell.id} className="px-4 py-3">{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
                   ))}
@@ -98,31 +102,33 @@ export default function Accounts({ onUpdate }: { onUpdate: () => void }) {
 
       <div className="mt-4 flex flex-col gap-2 sm:flex-row">
         <Button size="lg" className="sm:flex-1" onClick={openAdd}>Add account</Button>
-        {/* Monthly balance update moved here from the Home screen. */}
+        {/* Monthly balance update shortcut. */}
         <Button size="lg" variant="outline" className="sm:flex-1" onClick={onUpdate}>Update balances</Button>
       </div>
 
-      <AccountDialog
-        // Key forces a fresh state (prepopulate) each time a different account
-        // (or the add-form) is opened — first-mount state alone would be stale.
-        key={dialogOpen ? (editing?.id ?? "new") : "closed"}
-        open={dialogOpen}
-        onClose={() => setDialogOpen(false)}
+      <AddAccountWizard
+        open={wizardOpen}
+        onClose={() => setWizardOpen(false)}
+        onSave={(name, type, balanceText) => {
+          const created = addAccount(name, type);
+          if (parseMoney(balanceText) > 0) setBalance(created.id, parseMoney(balanceText));
+          setWizardOpen(false);
+        }}
+      />
+
+      <EditAccountDialog
+        key={editOpen ? editing?.id : "closed"}
+        open={editOpen}
+        onClose={() => setEditOpen(false)}
         account={editing}
-        initialBalance={
-          editing ? (() => { const b = lastBalance(editing.id); return b === 0 ? "" : b.toFixed(2); })() : ""
-        }
         onSave={(name, type, balanceText) => {
           if (editing) {
             updateAccount(editing.id, name, type);
             setBalance(editing.id, parseMoney(balanceText));
-          } else {
-            const created = addAccount(name, type);
-            if (parseMoney(balanceText) > 0) setBalance(created.id, parseMoney(balanceText));
           }
-          setDialogOpen(false);
+          setEditOpen(false);
         }}
-        onDelete={editing ? () => { removeAccount(editing.id); setDialogOpen(false); } : undefined}
+        onDelete={editing ? () => { removeAccount(editing.id); setEditOpen(false); } : undefined}
       />
 
       <PaywallDialog
@@ -134,49 +140,143 @@ export default function Accounts({ onUpdate }: { onUpdate: () => void }) {
   );
 }
 
-const AccountDialog = ({ open, onClose, account, initialBalance, onSave, onDelete }: {
+/** ——— Add flow: one question per step — Asset/Debt → type → name & balance ——— */
+const AddAccountWizard = ({ open, onClose, onSave }: {
+  open: boolean;
+  onClose: () => void;
+  onSave: (name: string, type: string, balance: string) => void;
+}) => {
+  const { state } = useStore();
+  const [step, setStep] = useState(0);
+  const [isDebtChoice, setIsDebtChoice] = useState(false);
+  const [type, setType] = useState("");
+  const [name, setName] = useState("");
+  const [balance, setBalance] = useState("");
+
+  const types = isDebtChoice ? debtTypes() : assetTypes(state.country);
+
+  if (!open) return null;
+
+  const close = () => { setStep(0); setType(""); setName(""); setBalance(""); onClose(); };
+
+  return (
+    <Dialog open={open} onClose={close} title="Add account">
+      {step === 0 && (
+        <div>
+          <p className="mb-3 text-xs text-slate-500">Is it something you own, or something you owe?</p>
+          <div className="grid grid-cols-2 gap-3">
+            <button onClick={() => { setIsDebtChoice(false); setStep(1); }}
+              className="rounded-2xl border-2 border-green-200 bg-green-50 px-4 py-6 hover:border-green-400">
+              <div className="text-3xl">▲</div>
+              <div className="mt-1 font-medium text-green-700">Asset</div>
+              <div className="text-xs text-green-600">I own this</div>
+            </button>
+            <button onClick={() => { setIsDebtChoice(true); setStep(1); }}
+              className="rounded-2xl border-2 border-red-200 bg-red-50 px-4 py-6 hover:border-red-400">
+              <div className="text-3xl">▼</div>
+              <div className="mt-1 font-medium text-red-700">Debt</div>
+              <div className="text-xs text-red-500">I owe this</div>
+            </button>
+          </div>
+        </div>
+      )}
+
+      {step === 1 && (
+        <div>
+          <div className="mb-1 flex items-center gap-2">
+            <button onClick={() => setStep(0)} className="flex items-center text-xs text-brand-600 hover:underline">
+              <ArrowLeft size={14} /> {isDebtChoice ? "Debt" : "Asset"}
+            </button>
+            <span className="text-sm font-medium">— pick the type</span>
+          </div>
+          <div className="grid max-h-56 grid-cols-2 gap-2 overflow-y-auto">
+            {types.map((t) => (
+              <button key={t} onClick={() => { setType(t); setStep(2); }}
+                className="rounded-xl bg-brand-50 px-3 py-2.5 text-sm hover:bg-brand-100">
+                {t}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {step === 2 && (
+        <div>
+          <div className="mb-1 flex items-center gap-2">
+            <button onClick={() => setStep(1)} className="flex items-center text-xs text-brand-600 hover:underline">
+              <ArrowLeft size={14} /> {type}
+            </button>
+            <span className="text-sm font-medium">— last step</span>
+          </div>
+          <div className="space-y-4">
+            <div>
+              <label className="mb-1 block text-sm font-medium">Name</label>
+              {/* No autoFocus: opening shouldn't pop the mobile keyboard. */}
+              <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Savings at RBC" />
+            </div>
+            <div>
+              <label className="mb-1 block text-sm font-medium">Balance (optional)</label>
+              <div className="flex items-center">
+                <span className="mr-1 text-xs text-slate-400">{currencySymbol(state.currencyCode)} </span>
+                <Input className="w-32 text-right" inputMode="decimal" placeholder="0"
+                  value={balance} onChange={(e) => setBalance(e.target.value)} />
+              </div>
+              <p className="mt-1 text-[11px] text-slate-400">
+                Saves as this month's balance. Leave blank to add it later in the monthly update.
+              </p>
+            </div>
+            <div className="flex justify-end gap-2 pt-1">
+              <Button variant="outline" onClick={close}>Cancel</Button>
+              <Button disabled={!name.trim()} onClick={() => { onSave(name.trim(), type, balance); close(); }}>
+                Save
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+    </Dialog>
+  );
+};
+
+const EditAccountDialog = ({ open, onClose, account, onSave, onDelete }: {
   open: boolean;
   onClose: () => void;
   account: Account | null;
-  /** Latest saved balance, formatted for the field. */
-  initialBalance: string;
   onSave: (name: string, type: string, balance: string) => void;
   onDelete?: () => void;
 }) => {
-  const { state } = useStore();
+  const { state, lastBalance } = useStore();
   const [name, setName] = useState(account?.name ?? "");
-  const types = typeOptionsFor(state.country, account?.type);
-  const [type, setType] = useState(account?.type ?? types[0]);
-  const [balance, setBalance] = useState(initialBalance);
+  const groups = typeGroups(state.country, account?.type);
+  const [type, setType] = useState(account?.type ?? groups[0].options[0]);
+  const initialBalance = account ? lastBalance(account.id) : 0;
+  const [balance, setBalance] = useState(initialBalance === 0 ? "" : initialBalance.toFixed(2));
+
   return (
-    <Dialog open={open} onClose={onClose} title={account ? "Edit account" : "Add account"}>
+    <Dialog open={open} onClose={onClose} title="Edit account">
       <div className="space-y-4">
         <div>
           <label className="mb-1 block text-sm font-medium">Name</label>
-          {/* No autoFocus: opening the dialog shouldn't pop the mobile keyboard. */}
           <Input value={name} onChange={(e) => setName(e.target.value)} />
         </div>
         <div>
           <label className="mb-1 block text-sm font-medium">Type</label>
           <Select value={type} onChange={(e) => setType(e.target.value)}>
-            {types.map((t) => <option key={t}>{t}</option>)}
+            {groups.map((g) => (
+              <optgroup key={g.label} label={g.label}>
+                {g.options.map((t) => <option key={t}>{t}</option>)}
+              </optgroup>
+            ))}
           </Select>
         </div>
         <div>
-          <label className="mb-1 block text-sm font-medium">Balance (optional)</label>
+          <label className="mb-1 block text-sm font-medium">Balance</label>
           <div className="flex items-center">
             <span className="mr-1 text-xs text-slate-400">{currencySymbol(state.currencyCode)} </span>
-            <Input
-              className="w-32 text-right"
-              inputMode="decimal"
-              placeholder="0"
-              value={balance}
-              onChange={(e) => setBalance(e.target.value)}
-            />
+            <Input className="w-32 text-right" inputMode="decimal"
+              value={balance} onChange={(e) => setBalance(e.target.value)} />
           </div>
-          <p className="mt-1 text-[11px] text-slate-400">
-            Saves as this month's balance. Leave blank to add it later in the monthly update.
-          </p>
+          <p className="mt-1 text-[11px] text-slate-400">Saves as this month's balance.</p>
         </div>
         <div className="flex justify-between gap-2 pt-2">
           {onDelete && (

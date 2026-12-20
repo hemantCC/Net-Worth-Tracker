@@ -3,11 +3,11 @@ import { Button, Card, Input } from "@/ui/primitives";
 import { useStore } from "@/store";
 import { currentMonth, currencySymbol, parseMoney } from "@/calc";
 
-/** Update every balance on one screen — the habit that brings users back. */
-export default function UpdatePage({ onSaved }: { onSaved: () => void }) {
+/** Update the balances of a chosen month — the habit that brings users back. */
+export default function UpdatePage({ initialMonth, onSaved }: { initialMonth: string; onSaved: () => void }) {
   const { state, lastBalance, saveMonth } = useStore();
   const prefix = currencySymbol(state.currencyCode) + " ";
-  const [month, setMonth] = useState(currentMonth());
+  const [month, setMonth] = useState(initialMonth);
   const [values, setValues] = useState<Record<string, string>>(() =>
     Object.fromEntries(
       state.accounts.map((a) => {

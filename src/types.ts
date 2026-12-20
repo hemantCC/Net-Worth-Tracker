@@ -23,10 +23,9 @@ export const countryInfo: Record<Country, { label: string; flag: string; currenc
 /** Cycle order for the Settings country switch. */
 export const countryOrder: Country[] = ["us", "ca", "eu"];
 
-export const allTypes = (country: Country): string[] => [
-  ...accountTypes[country],
-  ...accountTypes.debts,
-];
+/** Asset/debt groups for pickers — answers "what does this type mean?" at a glance. */
+export const assetTypes = (country: Country): string[] => [...accountTypes[country]];
+export const debtTypes = (): string[] => [...accountTypes.debts];
 
 export const isDebt = (type: string): boolean =>
   (accountTypes.debts as readonly string[]).includes(type);

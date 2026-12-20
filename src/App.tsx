@@ -14,7 +14,7 @@ type Tab = "home" | "accounts" | "plan" | "calc" | "settings";
 const nav: Array<{ id: Tab; label: string; icon: typeof Home }> = [
   { id: "home", label: "Home", icon: Home },
   { id: "accounts", label: "Accounts", icon: Landmark },
-  { id: "plan", label: "Plan", icon: Target },
+  { id: "plan", label: "Retire Plan", icon: Target },
   { id: "calc", label: "Calculation", icon: Calculator },
   { id: "settings", label: "Settings", icon: Settings },
 ];

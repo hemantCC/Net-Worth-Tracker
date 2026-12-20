@@ -76,8 +76,6 @@ export default function Calculation() {
           means in future dollars — it does not change the math, only the translation.
         </p>
       </Card>
-
-      <p className="mt-4 text-center text-xs text-slate-400">For education only, not financial advice.</p>
     </div>
   );
 }

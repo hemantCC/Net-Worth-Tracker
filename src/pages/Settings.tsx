@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Button, Card, Dialog, Input } from "@/ui/primitives";
 import { useStore } from "@/store";
 import { parseMoney, freeAccountLimit } from "@/calc";
+import Calculation from "@/pages/Calculation";
 
 export default function Settings() {
   const { state, setPremium, setExpenses, switchCountry, reset } = useStore();
@@ -63,6 +64,9 @@ export default function Settings() {
         </p>
         <p className="mt-3 text-xs text-slate-500">This app is for education only, not financial advice.</p>
       </Card>
+
+      {/* The calculation assumptions live in Settings now — one menu item fewer. */}
+      <Calculation />
 
       <Dialog open={expensesOpen} onClose={() => setExpensesOpen(false)} title="Yearly expenses">
         <Input value={expensesText} onChange={(e) => setExpensesText(e.target.value)} inputMode="decimal" placeholder="e.g. 40000" />

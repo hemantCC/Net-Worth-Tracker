@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { CalendarDays, Calculator, Home, Landmark, Settings, Target, TrendingUp } from "lucide-react";
+import { CalendarDays, Home, Landmark, Settings, Target, TrendingUp } from "lucide-react";
 import { StoreProvider, useStore } from "@/store";
 import SetupPage from "@/pages/Setup";
 import Dashboard from "@/pages/Dashboard";
@@ -7,18 +7,16 @@ import Accounts from "@/pages/Accounts";
 import UpdatePage from "@/pages/Update";
 import History from "@/pages/History";
 import Plan from "@/pages/Plan";
-import Calculation from "@/pages/Calculation";
 import SettingsPage from "@/pages/Settings";
 import { currentMonth } from "@/calc";
 
-type Tab = "home" | "accounts" | "history" | "plan" | "calc" | "settings";
+type Tab = "home" | "accounts" | "history" | "plan" | "settings";
 
 const nav: Array<{ id: Tab; label: string; icon: typeof Home }> = [
   { id: "home", label: "Home", icon: Home },
   { id: "accounts", label: "Accounts", icon: Landmark },
   { id: "history", label: "History", icon: CalendarDays },
   { id: "plan", label: "Retire Plan", icon: Target },
-  { id: "calc", label: "Calculation", icon: Calculator },
   { id: "settings", label: "Settings", icon: Settings },
 ];
 
@@ -47,7 +45,6 @@ const AppInner = () => {
         />
       )}
       {tab === "plan" && <Plan />}
-      {tab === "calc" && <Calculation />}
       {tab === "settings" && <SettingsPage />}
     </>
   );

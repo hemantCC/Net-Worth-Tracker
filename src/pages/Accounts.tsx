@@ -136,7 +136,8 @@ const AccountDialog = ({ open, onClose, account, onSave, onDelete }: {
       <div className="space-y-4">
         <div>
           <label className="mb-1 block text-sm font-medium">Name</label>
-          <Input autoFocus value={name} onChange={(e) => setName(e.target.value)} />
+          {/* No autoFocus: opening the dialog shouldn't pop the mobile keyboard. */}
+          <Input value={name} onChange={(e) => setName(e.target.value)} />
         </div>
         <div>
           <label className="mb-1 block text-sm font-medium">Type</label>

@@ -39,6 +39,7 @@ export interface AppState {
   currencyCode: string;
   yearlyExpenses: number;
   premium: boolean;
+  setupDone: boolean;
   accounts: Account[];
   snapshots: Snapshots;
 }
@@ -48,9 +49,9 @@ export const initialState: AppState = {
   currencyCode: "USD",
   yearlyExpenses: 0,
   premium: false,
+  setupDone: false,
   accounts: [],
   snapshots: {},
 };
 
-export const isConfigured = (s: AppState): boolean =>
-  s.yearlyExpenses > 0 || s.accounts.length > 0 || s.country !== initialState.country;
+export const isConfigured = (s: AppState): boolean => s.setupDone;

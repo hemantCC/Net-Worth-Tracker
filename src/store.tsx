@@ -51,7 +51,7 @@ export const StoreProvider = ({ children }: { children: ReactNode }) => {
       state,
       configured: isConfigured(state),
       setup: (country, yearlyExpenses) =>
-        setStateForKey({ country, currencyCode: countryInfo[country].currencyCode, yearlyExpenses }),
+        setStateForKey({ country, currencyCode: countryInfo[country].currencyCode, yearlyExpenses, setupDone: true }),
       setPremium: (premium) => setStateForKey({ premium }),
       setExpenses: (yearlyExpenses) => setStateForKey({ yearlyExpenses }),
       switchCountry: () =>

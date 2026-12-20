@@ -4,8 +4,9 @@ import { useStore } from "@/store";
 import { parseMoney, freeAccountLimit } from "@/calc";
 
 export default function Settings() {
-  const { state, setPremium, setExpenses, switchCountry } = useStore();
+  const { state, setPremium, setExpenses, switchCountry, reset } = useStore();
   const [expensesOpen, setExpensesOpen] = useState(false);
+  const [resetOpen, setResetOpen] = useState(false);
   const [expensesText, setExpensesText] = useState(state.yearlyExpenses ? String(state.yearlyExpenses) : "");
 
   return (
@@ -45,6 +46,14 @@ export default function Settings() {
           </div>
           <Button variant="outline" size="sm" onClick={() => setExpensesOpen(true)}>Edit</Button>
         </div>
+
+        <div className="flex items-center justify-between border-t border-brand-100 py-3">
+          <div>
+            <p className="text-sm font-medium text-red-500">Fresh start</p>
+            <p className="text-xs text-slate-500">Delete all accounts and history on this device</p>
+          </div>
+          <Button variant="ghost" size="sm" className="text-red-500 hover:bg-red-50" onClick={() => setResetOpen(true)}>Reset</Button>
+        </div>
       </Card>
 
       <Card className="mt-3">
@@ -60,6 +69,16 @@ export default function Settings() {
         <div className="mt-4 flex justify-end gap-2">
           <Button variant="outline" onClick={() => setExpensesOpen(false)}>Cancel</Button>
           <Button onClick={() => { setExpenses(parseMoney(expensesText)); setExpensesOpen(false); }}>Save</Button>
+        </div>
+      </Dialog>
+
+      <Dialog open={resetOpen} onClose={() => setResetOpen(false)} title="Fresh start?">
+        <p className="text-sm text-slate-600">
+          This permanently deletes all accounts and balance history stored on this device. There is no undo.
+        </p>
+        <div className="mt-4 flex justify-end gap-2">
+          <Button variant="outline" onClick={() => setResetOpen(false)}>Cancel</Button>
+          <Button className="bg-red-500 hover:bg-red-600" onClick={reset}>Delete everything</Button>
         </div>
       </Dialog>
     </div>

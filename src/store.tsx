@@ -25,6 +25,7 @@ interface Store {
   setPremium: (v: boolean) => void;
   setExpenses: (v: number) => void;
   switchCountry: () => void;
+  reset: () => void;
   addAccount: (name: string, type: string) => void;
   updateAccount: (id: string, name: string, type: string) => void;
   removeAccount: (id: string) => void;
@@ -59,6 +60,7 @@ export const StoreProvider = ({ children }: { children: ReactNode }) => {
           const next = countryOrder[(countryOrder.indexOf(s.country) + 1) % countryOrder.length];
           return { ...s, country: next, currencyCode: countryInfo[next].currencyCode };
         }),
+      reset: () => setState(initialState),
       addAccount: (name, type) =>
         setState((s) => ({
           ...s,

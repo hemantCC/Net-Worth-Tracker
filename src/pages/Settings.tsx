@@ -3,8 +3,9 @@ import { Button, Card, Dialog, Input, Select } from "@/ui/primitives";
 import { useStore } from "@/store";
 import { parseMoney, freeAccountLimit } from "@/calc";
 import Calculation from "@/pages/Calculation";
-import { countries, countryOrder, supportedCurrencies } from "@/types";
+import { countries, supportedCurrencies } from "@/types";
 import { languages } from "@/i18n";
+import { CountryPicker } from "@/ui/country-picker";
 
 /** A Settings row with a labelled value and an optional control on the right. */
 const Row = ({ title, subtitle, children, last }: {
@@ -42,8 +43,6 @@ export default function Settings() {
   const [resetOpen, setResetOpen] = useState(false);
   const [expensesText, setExpensesText] = useState(state.yearlyExpenses ? String(state.yearlyExpenses) : "");
 
-  const countryCfg = countries[state.country];
-
   return (
     <div>
       <Card>
@@ -62,12 +61,14 @@ export default function Settings() {
           </Select>
         </Row>
 
-        <Row title={t("Country")} subtitle={`${countryCfg.flag} ${countryCfg.label} · ${countryCfg.currencyCode}`}>
-          <Select className="w-36" value={state.country} onChange={(e) => setCountry(e.target.value as typeof state.country)}>
-            {countryOrder.map((c) => (
-              <option key={c} value={c}>{countries[c].flag} {countries[c].label}</option>
-            ))}
-          </Select>
+        <Row title={t("Country")} subtitle={`${countries[state.country].label} · ${countries[state.country].currencyCode}`}>
+          <div className="w-48">
+            <CountryPicker
+              value={state.country}
+              onChange={(c) => c && setCountry(c)}
+              placeholder="Select"
+            />
+          </div>
         </Row>
 
         <Row title={t("Currency")} subtitle="Change at any time; affects display only">
